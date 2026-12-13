@@ -1,0 +1,2138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Banco de Jatobá e Roxinho 3D — 1,32m x 1,00m x 0,82m</title>
+  <style>
+    :root {
+      --bg-panel: rgba(16, 18, 23, 0.86);
+      --border-panel: rgba(255, 255, 255, 0.13);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #a855f7;
+      --accent-hover: #9333ea;
+      --btn-bg: rgba(255, 255, 255, 0.07);
+      --btn-hover: rgba(255, 255, 255, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #14171d;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      color: var(--text-main);
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* HUD Superior Esquerdo: Ficha Técnica */
+    .hud-header {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-panel);
+      border-radius: 12px;
+      padding: 14px 18px;
+      max-width: 345px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      z-index: 10;
+    }
+
+    .hud-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .hud-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #e9d5ff;
+      background: rgba(168, 85, 247, 0.22);
+      border: 1px solid rgba(168, 85, 247, 0.42);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .btn-back-site {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #e2e8f0;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      transition: all 0.18s ease;
+    }
+
+    .btn-back-site:hover {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    .hud-header h1 {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin-bottom: 4px;
+    }
+
+    .hud-header p {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      border-top: 1px solid var(--border-panel);
+      padding-top: 10px;
+    }
+
+    .spec-item span {
+      display: block;
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .spec-item strong {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    #btn-toggle-info {
+      display: none;
+    }
+
+    /* HUD Superior Direito: Modos de Inspeção e Exportação */
+    .hud-tools {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-panel);
+      border-radius: 12px;
+      padding: 12px;
+      max-width: 265px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      z-index: 10;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid transparent;
+      background: var(--btn-bg);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 9px 13px;
+      min-height: 38px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      background: var(--btn-hover);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button.active {
+      background: var(--accent);
+      border-color: #d8b4fe;
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.35);
+    }
+
+    /* Botão Destaque Exportar .GLB */
+    #btn-export-glb {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: rgba(110, 231, 183, 0.45);
+      color: #ffffff;
+      font-weight: 600;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+    }
+
+    #btn-export-glb:hover {
+      background: linear-gradient(135deg, #059669, #047857);
+      border-color: #a7f3d0;
+    }
+
+    #btn-export-glb:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    /* Botão Link Projeto Real */
+    .btn-real-project {
+      appearance: none;
+      text-decoration: none;
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(96, 165, 250, 0.42);
+      color: #dbeafe;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 9px 13px;
+      min-height: 38px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .btn-real-project:hover {
+      background: rgba(59, 130, 246, 0.28);
+      border-color: rgba(147, 197, 253, 0.65);
+      color: #ffffff;
+    }
+
+    .btn-real-project:active {
+      transform: scale(0.97);
+    }
+
+    /* Bloco informativo de visualização no GLB Viewer */
+    .glb-viewer-hint {
+      font-size: 11px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 8px;
+      padding: 8px 10px;
+      white-space: normal;
+      user-select: text;
+    }
+
+    .glb-viewer-hint a {
+      color: #6ee7b7;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      transition: color 0.15s ease;
+    }
+
+    .glb-viewer-hint a:hover {
+      color: #a7f3d0;
+    }
+
+    /* HUD Inferior: Câmeras Rápidas */
+    .hud-cameras {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-panel);
+      border-radius: 12px;
+      padding: 8px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      max-width: calc(100vw - 24px);
+      z-index: 10;
+    }
+
+    .hud-cameras button {
+      justify-content: center;
+    }
+
+    .hint-bar {
+      position: fixed;
+      bottom: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: var(--text-muted);
+      background: rgba(15, 17, 21, 0.72);
+      padding: 4px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 9;
+    }
+
+    /* Toast de Notificação */
+    #toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: rgba(16, 185, 129, 0.95);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 50;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Botão Flutuante de Minimizar Interface (Mobile) */
+    #btn-minimize-ui {
+      display: none;
+    }
+
+    /* Responsividade Mobile e Tablets */
+    @media (max-width: 820px) {
+      #btn-minimize-ui {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        position: fixed;
+        bottom: 66px;
+        right: 12px;
+        z-index: 30;
+        background: var(--bg-panel);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 7px 12px;
+        min-height: 34px;
+        border-radius: 999px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+        transition: all 0.22s ease;
+      }
+
+      body.ui-minimized #btn-minimize-ui {
+        bottom: 14px;
+        background: rgba(168, 85, 247, 0.92);
+        border-color: #e9d5ff;
+      }
+
+      body.ui-minimized .hud-tools,
+      body.ui-minimized .hud-cameras {
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(20px);
+      }
+
+      .hud-tools,
+      .hud-cameras {
+        transition: opacity 0.22s ease, transform 0.22s ease;
+      }
+
+      .hud-header {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        max-width: none;
+        padding: 10px 14px;
+      }
+
+      .hud-header p {
+        display: none;
+      }
+
+      #btn-toggle-info {
+        display: inline-flex;
+        padding: 4px 9px;
+        min-height: 26px;
+        font-size: 11px;
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .hud-header.collapsed .specs-grid {
+        display: none;
+      }
+
+      .hud-tools {
+        top: auto;
+        bottom: 108px;
+        left: 10px;
+        right: 10px;
+        max-width: none;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        padding: 8px;
+      }
+
+      .hud-tools button {
+        justify-content: center;
+        font-size: 11px;
+        padding: 8px 8px;
+        min-height: 38px;
+      }
+
+      #btn-export-glb {
+        grid-column: span 2;
+      }
+
+      .btn-real-project {
+        grid-column: span 2;
+        font-size: 11px;
+        padding: 8px 8px;
+        min-height: 38px;
+      }
+
+      #btn-toggle-cushion {
+        grid-column: span 2;
+      }
+
+      .glb-viewer-hint {
+        grid-column: span 2;
+        font-size: 10.5px;
+        padding: 6px 9px;
+      }
+
+      .hud-cameras {
+        bottom: 10px;
+        left: 10px;
+        right: 10px;
+        transform: none;
+        max-width: none;
+        justify-content: flex-start;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 6px;
+      }
+
+      .hud-cameras::-webkit-scrollbar {
+        display: none;
+      }
+
+      .hud-cameras button {
+        font-size: 11px;
+        padding: 7px 11px;
+        min-height: 36px;
+        flex-shrink: 0;
+      }
+
+      .hint-bar {
+        display: none;
+      }
+    }
+
+    @media (max-height: 520px) and (orientation: landscape) {
+      .hud-header {
+        max-width: 250px;
+        right: auto;
+      }
+      .hud-header .specs-grid {
+        display: none;
+      }
+      .hud-tools {
+        top: 10px;
+        bottom: auto;
+        left: auto;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        max-width: 215px;
+      }
+      #btn-export-glb,
+      .btn-real-project,
+      #btn-toggle-cushion,
+      .glb-viewer-hint {
+        grid-column: span 1;
+      }
+      .glb-viewer-hint {
+        font-size: 10px;
+        padding: 5px 8px;
+      }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="toast">Arquivo banco-jatoba-roxinho.glb exportado!</div>
+
+  <button id="btn-minimize-ui" type="button" title="Minimizar ou expandir os botões da tela">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+      <polyline points="6 9 12 15 18 9"/>
+    </svg>
+    <span>Minimizar botões</span>
+  </button>
+
+  <aside class="hud-header collapsed" id="hud-header">
+    <div class="hud-top-row">
+      <span class="hud-badge">Estúdio 3D • glTF 2.0</span>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button id="btn-toggle-info" type="button">Medidas</button>
+        <a href="https://binootto.github.io/" class="btn-back-site" title="Voltar para binootto.github.io">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+          Voltar ao Site
+        </a>
+      </div>
+    </div>
+    <h1>Banco de Jatobá e Roxinho</h1>
+    <p>Estrutura robusta e moldura do encosto em madeira maciça Jatobá, ripas do assento e pranchas do encosto em Roxinho natural com parafusos aparentes, e rodízios industriais em aço preto com rodas laranjas.</p>
+    <div class="specs-grid">
+      <div class="spec-item">
+        <span>Comprimento</span>
+        <strong>1,32 m</strong>
+      </div>
+      <div class="spec-item">
+        <span>Largura</span>
+        <strong>1,00 m</strong>
+      </div>
+      <div class="spec-item">
+        <span>Altura</span>
+        <strong>0,82 m</strong>
+      </div>
+    </div>
+  </aside>
+
+  <aside class="hud-tools">
+    <button id="btn-export-glb" title="Exportar modelo 3D em formato glTF binário (.glb)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      <span>Baixar Modelo (.GLB)</span>
+    </button>
+    <a href="https://github.com/binootto/BancoJatobaRoxinho/blob/main/Sofa_Roxinho.jpeg" target="_blank" rel="noopener noreferrer" class="btn-real-project" title="Visualizar foto do projeto real construído">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+        <circle cx="8.5" cy="8.5" r="1.5"/>
+        <polyline points="21 15 16 10 5 21"/>
+      </svg>
+      <span>Projeto Real</span>
+    </a>
+    <p class="glb-viewer-hint">
+      Caso tenha interesse, você pode baixar o arquivo .glb (<a href="#" id="link-download-glb">download glb</a>) e visualizar o projeto no nosso visualizador GLB simplificado aqui no navegador: <a href="https://binootto.github.io/glbviewer3d/" target="_blank" rel="noopener noreferrer">glb viewer 3d</a>.
+    </p>
+    <button id="btn-toggle-cushion" title="Adicionar ou retirar o colchão e estofado sob medida">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="11" width="20" height="7" rx="2"/>
+        <path d="M4 11V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/>
+      </svg>
+      <span>Adicionar Estofado</span>
+    </button>
+    <button id="btn-turntable" title="Ativar ou pausar rotação 360° de apresentação e giro dos rodízios">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+        <polyline points="21 3 21 8 16 8"/>
+      </svg>
+      <span>Giro 360°</span>
+    </button>
+    <button id="btn-dimensions" class="active" title="Exibir ou ocultar linhas de cota 3D">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 6H3M21 18H3M6 3v18M18 3v18"/>
+      </svg>
+      <span>Cotas 3D</span>
+    </button>
+    <button id="btn-wireframe" title="Alternar visualização de malha estrutural">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+      </svg>
+      <span>Raio-X</span>
+    </button>
+  </aside>
+
+  <div class="hint-bar">Arraste para girar 360° • Scroll para zoom • Botão direito para mover</div>
+
+  <nav class="hud-cameras" aria-label="Vistas de Câmera">
+    <button data-view="iso" class="active">Isométrica</button>
+    <button data-view="front">Frontal</button>
+    <button data-view="side">Lateral</button>
+    <button data-view="top">Superior</button>
+    <button data-view="caster">Detalhe Rodízio</button>
+  </nav>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+    import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    // =========================================================================
+    // 1. RENDERER CINEMATOGRÁFICO, CÂMERA RESPONSIVA & PÓS-PROCESSAMENTO
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x161920);
+    scene.fog = new THREE.FogExp2(0x161920, 0.055);
+
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.05, 50);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.appendChild(renderer.domElement);
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      0.12,
+      0.40,
+      0.90
+    );
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.enablePan = true;
+    controls.target.set(0, 0.36, 0);
+    controls.minDistance = 0.45;
+    controls.maxDistance = 8.5;
+    controls.maxPolarAngle = Math.PI * 0.495;
+    controls.touches = {
+      ONE: THREE.TOUCH.ROTATE,
+      TWO: THREE.TOUCH.DOLLY_PAN
+    };
+
+    // =========================================================================
+    // 2. ESTÚDIO VIRTUAL HDRI PROCEDURAL (SOFTBOXES PARA REFLEXOS REALISTAS)
+    // =========================================================================
+    function createStudioEnvironment() {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      pmrem.compileEquirectangularShader();
+
+      const studioScene = new THREE.Scene();
+      studioScene.background = new THREE.Color(0x1c2029);
+
+      const dome = new THREE.Mesh(
+        new THREE.SphereGeometry(18, 32, 24),
+        new THREE.MeshBasicMaterial({ color: 0x242934, side: THREE.BackSide })
+      );
+      studioScene.add(dome);
+
+      const addSoftbox = (w, h, color, intensity, pos, lookAt) => {
+        const mesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(w, h),
+          new THREE.MeshBasicMaterial({
+            color: new THREE.Color(color).multiplyScalar(intensity),
+            side: THREE.DoubleSide
+          })
+        );
+        mesh.position.set(...pos);
+        mesh.lookAt(...lookAt);
+        studioScene.add(mesh);
+      };
+
+      addSoftbox(7, 4, 0xfff5e8, 3.0, [-5.0, 6.0, 5.0], [0, 0.4, 0]);
+      addSoftbox(2.5, 8, 0xdbeafe, 2.4, [6.0, 4.0, -3.5], [0, 0.4, 0]);
+      addSoftbox(8, 3, 0xffffff, 2.1, [0, 8.0, 1.2], [0, 0.4, 0]);
+      addSoftbox(6, 3, 0xe2e8f0, 1.2, [2.0, 1.5, 6.5], [0, 0.4, 0]);
+
+      const envRT = pmrem.fromScene(studioScene, 0.035);
+      scene.environment = envRT.texture;
+      pmrem.dispose();
+    }
+    createStudioEnvironment();
+
+    // =========================================================================
+    // 3. ILUMINAÇÃO DIRETA & CHÃO DE ESTÚDIO (NÃO EXPORTADOS NO GLB)
+    // =========================================================================
+    scene.add(new THREE.HemisphereLight(0xf8fafc, 0x1e222b, 0.45));
+
+    const keyLight = new THREE.DirectionalLight(0xfff6ea, 2.15);
+    keyLight.position.set(2.8, 4.8, 3.4);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 0.5;
+    keyLight.shadow.camera.far = 12;
+    const dShadow = 1.6;
+    keyLight.shadow.camera.left = -dShadow;
+    keyLight.shadow.camera.right = dShadow;
+    keyLight.shadow.camera.top = dShadow;
+    keyLight.shadow.camera.bottom = -dShadow;
+    keyLight.shadow.bias = -0.0003;
+    keyLight.shadow.normalBias = 0.015;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xcbd5e1, 0.95);
+    rimLight.position.set(-3.4, 2.8, -3.0);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.PointLight(0xffedd5, 0.85, 8);
+    fillLight.position.set(-2.0, 1.5, 2.5);
+    scene.add(fillLight);
+
+    function createStudioFloor() {
+      const size = 1024;
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createRadialGradient(size / 2, size / 2, 20, size / 2, size / 2, size / 2);
+      grad.addColorStop(0.0, '#2a2f3a');
+      grad.addColorStop(0.35, '#1f232c');
+      grad.addColorStop(0.75, '#161920');
+      grad.addColorStop(1.0, '#161920');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      for (let i = 0; i < 18000; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.016)' : 'rgba(0,0,0,0.022)';
+        ctx.fillRect(Math.random() * size, Math.random() * size, 2, 2);
+      }
+
+      const floorTex = new THREE.CanvasTexture(canvas);
+      floorTex.colorSpace = THREE.SRGBColorSpace;
+      floorTex.anisotropy = 8;
+
+      const floor = new THREE.Mesh(
+        new THREE.CircleGeometry(12, 64),
+        new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.86, metalness: 0.08 })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      // Sombra de contato suave sob o banco e as 4 rodinhas laranjas
+      const shadowCanvas = document.createElement('canvas');
+      shadowCanvas.width = 512;
+      shadowCanvas.height = 512;
+      const sCtx = shadowCanvas.getContext('2d');
+      sCtx.filter = 'blur(20px)';
+      sCtx.fillStyle = 'rgba(0, 0, 0, 0.62)';
+      sCtx.fillRect(68, 86, 376, 340);
+
+      sCtx.filter = 'blur(6px)';
+      sCtx.fillStyle = 'rgba(0, 0, 0, 0.94)';
+      [[84, 102], [412, 102], [84, 394], [412, 394]].forEach(([fx, fy]) => {
+        sCtx.beginPath();
+        sCtx.arc(fx + 8, fy + 8, 16, 0, Math.PI * 2);
+        sCtx.fill();
+      });
+
+      const contactPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.65, 1.32),
+        new THREE.MeshBasicMaterial({
+          map: new THREE.CanvasTexture(shadowCanvas),
+          transparent: true,
+          depthWrite: false,
+          opacity: 0.86
+        })
+      );
+      contactPlane.rotation.x = -Math.PI / 2;
+      contactPlane.position.y = 0.0015;
+      scene.add(contactPlane);
+    }
+    createStudioFloor();
+
+    // =========================================================================
+    // 4. GERADORES DE TEXTURAS PROCEDURAIS PBR (JATOBÁ E ROXINHO - 1024x1024)
+    // =========================================================================
+    function heightToNormalTexture(heightCanvas, strength = 1.9) {
+      const w = heightCanvas.width;
+      const h = heightCanvas.height;
+      const srcData = heightCanvas.getContext('2d').getImageData(0, 0, w, h).data;
+
+      const normCanvas = document.createElement('canvas');
+      normCanvas.width = w;
+      normCanvas.height = h;
+      const dstCtx = normCanvas.getContext('2d');
+      const dstImg = dstCtx.createImageData(w, h);
+      const dstData = dstImg.data;
+
+      const getH = (x, y) => {
+        const wx = (x + w) % w;
+        const wy = (y + h) % h;
+        return srcData[(wy * w + wx) * 4] / 255.0;
+      };
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const tl = getH(x - 1, y - 1);
+          const t  = getH(x,     y - 1);
+          const tr = getH(x + 1, y - 1);
+          const l  = getH(x - 1, y);
+          const r  = getH(x + 1, y);
+          const bl = getH(x - 1, y + 1);
+          const b  = getH(x,     y + 1);
+          const br = getH(x + 1, y + 1);
+
+          const dx = (tr + 2 * r + br) - (tl + 2 * l + bl);
+          const dy = (bl + 2 * b + br) - (tl + 2 * t + tr);
+
+          let nx = -dx * strength;
+          let ny = -dy * strength;
+          let nz = 1.0;
+          const invLen = 1.0 / Math.sqrt(nx * nx + ny * ny + nz * nz);
+          nx *= invLen;
+          ny *= invLen;
+          nz *= invLen;
+
+          const idx = (y * w + x) * 4;
+          dstData[idx]     = (nx * 0.5 + 0.5) * 255;
+          dstData[idx + 1] = (ny * 0.5 + 0.5) * 255;
+          dstData[idx + 2] = (nz * 0.5 + 0.5) * 255;
+          dstData[idx + 3] = 255;
+        }
+      }
+      dstCtx.putImageData(dstImg, 0, 0);
+
+      const tex = new THREE.CanvasTexture(normCanvas);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    // 4A. MADEIRA JATOBÁ (Tonalidade marrom-avermelhada quente / dourada com veios escuros)
+    function createJatobaWoodMaps() {
+      const size = 1024;
+      const albedoCanvas = document.createElement('canvas');
+      const roughCanvas  = document.createElement('canvas');
+      const heightCanvas = document.createElement('canvas');
+      albedoCanvas.width = roughCanvas.width = heightCanvas.width = size;
+      albedoCanvas.height = roughCanvas.height = heightCanvas.height = size;
+
+      const aCtx = albedoCanvas.getContext('2d');
+      const rCtx = roughCanvas.getContext('2d');
+      const hCtx = heightCanvas.getContext('2d');
+
+      const aImg = aCtx.createImageData(size, size);
+      const rImg = rCtx.createImageData(size, size);
+      const hImg = hCtx.createImageData(size, size);
+
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const wave1 = Math.sin(x * 0.007) * 14;
+          const wave2 = Math.sin(x * 0.022 + y * 0.011) * 4.5;
+          const coordY = y + wave1 + wave2;
+
+          const ringVal = Math.sin(coordY * 0.34 + Math.sin(x * 0.014 + coordY * 0.04) * 2.2);
+          const fineFiber = Math.sin(y * 1.85 + Math.sin(x * 0.08) * 3.0) * 0.5 + 0.5;
+
+          const hash = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+          const rand = hash - Math.floor(hash);
+          const isPore = (rand > 0.966 && Math.abs(ringVal) > 0.42) ? 1.0 : 0.0;
+
+          const t = ringVal * 0.5 + 0.5;
+          // Jatobá natural: castanho-âmbar avermelhado rico
+          const r = 136 + t * 46 - isPore * 42 + (fineFiber - 0.5) * 9;
+          const g =  76 + t * 30 - isPore * 30 + (fineFiber - 0.5) * 7;
+          const b =  38 + t * 18 - isPore * 18 + (fineFiber - 0.5) * 5;
+
+          const hVal = 135 + t * 44 + (fineFiber - 0.5) * 22 - isPore * 90;
+          const roughVal = 94 + (1 - t) * 26 + isPore * 105 + (1 - fineFiber) * 16;
+
+          const idx = (y * size + x) * 4;
+          aImg.data[idx]     = Math.max(0, Math.min(255, r));
+          aImg.data[idx + 1] = Math.max(0, Math.min(255, g));
+          aImg.data[idx + 2] = Math.max(0, Math.min(255, b));
+          aImg.data[idx + 3] = 255;
+
+          hImg.data[idx] = hImg.data[idx + 1] = hImg.data[idx + 2] = Math.max(0, Math.min(255, hVal));
+          hImg.data[idx + 3] = 255;
+
+          rImg.data[idx] = rImg.data[idx + 1] = rImg.data[idx + 2] = Math.max(35, Math.min(245, roughVal));
+          rImg.data[idx + 3] = 255;
+        }
+      }
+
+      aCtx.putImageData(aImg, 0, 0);
+      hCtx.putImageData(hImg, 0, 0);
+      rCtx.putImageData(rImg, 0, 0);
+
+      const map = new THREE.CanvasTexture(albedoCanvas);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.anisotropy = 8;
+
+      const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+      roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping;
+      roughnessMap.anisotropy = 8;
+
+      const normalMap = heightToNormalTexture(heightCanvas, 1.75);
+
+      return { map, roughnessMap, normalMap };
+    }
+
+    // 4B. MADEIRA ROXINHO / PURPLEHEART (Tonalidade púrpura/violeta profunda com veios naturais)
+    function createRoxinhoWoodMaps(seedOffset = 0, toneMultiplier = 1.0) {
+      const size = 1024;
+      const albedoCanvas = document.createElement('canvas');
+      const roughCanvas  = document.createElement('canvas');
+      const heightCanvas = document.createElement('canvas');
+      albedoCanvas.width = roughCanvas.width = heightCanvas.width = size;
+      albedoCanvas.height = roughCanvas.height = heightCanvas.height = size;
+
+      const aCtx = albedoCanvas.getContext('2d');
+      const rCtx = roughCanvas.getContext('2d');
+      const hCtx = heightCanvas.getContext('2d');
+
+      const aImg = aCtx.createImageData(size, size);
+      const rImg = rCtx.createImageData(size, size);
+      const hImg = hCtx.createImageData(size, size);
+
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const wave1 = Math.sin(x * 0.006 + seedOffset) * 12;
+          const wave2 = Math.sin(x * 0.025 + y * 0.013 + seedOffset * 1.7) * 3.8;
+          const coordY = y + wave1 + wave2;
+
+          const ringVal = Math.sin(coordY * 0.42 + Math.sin(x * 0.018 + coordY * 0.04) * 1.9);
+          const fineFiber = Math.sin(y * 2.15 + Math.sin(x * 0.09 + seedOffset) * 2.8) * 0.5 + 0.5;
+
+          const hash = Math.sin((x + seedOffset * 100) * 12.9898 + y * 78.233) * 43758.5453;
+          const rand = hash - Math.floor(hash);
+          const isPore = (rand > 0.964 && Math.abs(ringVal) > 0.40) ? 1.0 : 0.0;
+
+          const t = ringVal * 0.5 + 0.5;
+          // Roxinho autêntico (Peltogyne spp.): púrpura/vinho profundo com rajadas mais claras e escuras
+          const r = (92 + t * 44 - isPore * 34 + (fineFiber - 0.5) * 10) * toneMultiplier;
+          const g = (24 + t * 18 - isPore * 14 + (fineFiber - 0.5) * 6) * toneMultiplier;
+          const b = (68 + t * 36 - isPore * 26 + (fineFiber - 0.5) * 9) * toneMultiplier;
+
+          const hVal = 135 + t * 42 + (fineFiber - 0.5) * 24 - isPore * 95;
+          const roughVal = 92 + (1 - t) * 26 + isPore * 108 + (1 - fineFiber) * 16;
+
+          const idx = (y * size + x) * 4;
+          aImg.data[idx]     = Math.max(0, Math.min(255, r));
+          aImg.data[idx + 1] = Math.max(0, Math.min(255, g));
+          aImg.data[idx + 2] = Math.max(0, Math.min(255, b));
+          aImg.data[idx + 3] = 255;
+
+          hImg.data[idx] = hImg.data[idx + 1] = hImg.data[idx + 2] = Math.max(0, Math.min(255, hVal));
+          hImg.data[idx + 3] = 255;
+
+          rImg.data[idx] = rImg.data[idx + 1] = rImg.data[idx + 2] = Math.max(35, Math.min(245, roughVal));
+          rImg.data[idx + 3] = 255;
+        }
+      }
+
+      aCtx.putImageData(aImg, 0, 0);
+      hCtx.putImageData(hImg, 0, 0);
+      rCtx.putImageData(rImg, 0, 0);
+
+      const map = new THREE.CanvasTexture(albedoCanvas);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.anisotropy = 8;
+
+      const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+      roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping;
+      roughnessMap.anisotropy = 8;
+
+      const normalMap = heightToNormalTexture(heightCanvas, 1.8);
+
+      return { map, roughnessMap, normalMap };
+    }
+
+    const jatobaMaps = createJatobaWoodMaps();
+    // Variações sutis de Roxinho entre tábuas (fiel à foto onde cada prancha tem leve nuance natural)
+    const roxinhoMapsA = createRoxinhoWoodMaps(1.2, 1.04);
+    const roxinhoMapsB = createRoxinhoWoodMaps(4.7, 0.88);
+    const roxinhoMapsC = createRoxinhoWoodMaps(8.3, 1.12);
+
+    // =========================================================================
+    // 5. MATERIAIS PBR (MeshStandardMaterial compatível glTF 2.0)
+    // =========================================================================
+    const jatobaMaterial = new THREE.MeshStandardMaterial({
+      name: 'Madeira_Jatoba_Acetinada',
+      map: jatobaMaps.map,
+      roughnessMap: jatobaMaps.roughnessMap,
+      normalMap: jatobaMaps.normalMap,
+      normalScale: new THREE.Vector2(0.55, 0.55),
+      roughness: 0.68,
+      metalness: 0.0
+    });
+
+    const roxinhoMaterials = [
+      new THREE.MeshStandardMaterial({
+        name: 'Madeira_Roxinho_Tom_A',
+        map: roxinhoMapsA.map,
+        roughnessMap: roxinhoMapsA.roughnessMap,
+        normalMap: roxinhoMapsA.normalMap,
+        normalScale: new THREE.Vector2(0.55, 0.55),
+        roughness: 0.66,
+        metalness: 0.0
+      }),
+      new THREE.MeshStandardMaterial({
+        name: 'Madeira_Roxinho_Tom_B',
+        map: roxinhoMapsB.map,
+        roughnessMap: roxinhoMapsB.roughnessMap,
+        normalMap: roxinhoMapsB.normalMap,
+        normalScale: new THREE.Vector2(0.55, 0.55),
+        roughness: 0.66,
+        metalness: 0.0
+      }),
+      new THREE.MeshStandardMaterial({
+        name: 'Madeira_Roxinho_Tom_C',
+        map: roxinhoMapsC.map,
+        roughnessMap: roxinhoMapsC.roughnessMap,
+        normalMap: roxinhoMapsC.normalMap,
+        normalScale: new THREE.Vector2(0.55, 0.55),
+        roughness: 0.66,
+        metalness: 0.0
+      })
+    ];
+
+    const blackSteelMaterial = new THREE.MeshStandardMaterial({
+      name: 'Suporte_Aco_Preto_Fosco',
+      color: 0x18191c,
+      roughness: 0.45,
+      metalness: 0.72
+    });
+
+    const screwBlackMaterial = new THREE.MeshStandardMaterial({
+      name: 'Parafuso_Aco_Oxidado',
+      color: 0x111215,
+      roughness: 0.38,
+      metalness: 0.85
+    });
+
+    const orangeWheelMaterial = new THREE.MeshStandardMaterial({
+      name: 'Roda_Poliuretano_Laranja',
+      color: 0xf97316,
+      roughness: 0.36,
+      metalness: 0.08
+    });
+
+    const wheelCoreMaterial = new THREE.MeshStandardMaterial({
+      name: 'Nucleo_Roda_Preto',
+      color: 0x1e2026,
+      roughness: 0.55,
+      metalness: 0.25
+    });
+
+    // Textura procedural: Acquablock Karsten Impermeável - Palmares Bege (1024x1024)
+    // Fundo bege-areia/linho natural com folhagens botânicas tropicais (palmeiras, costela-de-adão e folhas em verde-musgo, fendi, oliva e sândalo)
+    function createAcquablockPalmaresBegeMaps() {
+      const size = 1024;
+      const albedoCanvas = document.createElement('canvas');
+      const bumpCanvas = document.createElement('canvas');
+      albedoCanvas.width = bumpCanvas.width = size;
+      albedoCanvas.height = bumpCanvas.height = size;
+
+      const aCtx = albedoCanvas.getContext('2d');
+      const bCtx = bumpCanvas.getContext('2d');
+
+      const aImg = aCtx.createImageData(size, size);
+      const bImg = bCtx.createImageData(size, size);
+
+      // 1. Trama sarja/lona Acquablock em Bege Areia Natural (#e4d8c3)
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const twill = Math.sin((x + y) * 1.15) * 0.5 + Math.cos((x - y) * 1.15) * 0.5;
+          const slubX = Math.sin(y * 0.35 + Math.sin(x * 0.04) * 2.0) * 3.5;
+          const slubY = Math.sin(x * 0.35 + Math.cos(y * 0.04) * 2.0) * 3.5;
+          const hash = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+          const grain = (hash - Math.floor(hash) - 0.5) * 10;
+
+          const delta = twill * 6.5 + slubX + slubY + grain;
+
+          const idx = (y * size + x) * 4;
+          aImg.data[idx]     = Math.max(0, Math.min(255, 228 + delta));
+          aImg.data[idx + 1] = Math.max(0, Math.min(255, 215 + delta * 0.94));
+          aImg.data[idx + 2] = Math.max(0, Math.min(255, 193 + delta * 0.85));
+          aImg.data[idx + 3] = 255;
+
+          const hVal = 128 + twill * 36 + grain * 1.4;
+          bImg.data[idx] = bImg.data[idx + 1] = bImg.data[idx + 2] = Math.max(0, Math.min(255, hVal));
+          bImg.data[idx + 3] = 255;
+        }
+      }
+
+      aCtx.putImageData(aImg, 0, 0);
+      bCtx.putImageData(bImg, 0, 0);
+
+      // 2. Desenhos Botânicos Tropicais Característicos do "Palmares Bege" (repetição contínua nas bordas)
+      const palette = {
+        oliveDark: 'rgba(84, 96, 68, 0.84)',
+        sageGreen: 'rgba(124, 134, 102, 0.78)',
+        sandBrown: 'rgba(154, 128, 96, 0.76)',
+        fendiTaupe: 'rgba(176, 159, 134, 0.72)',
+        warmTerracotta: 'rgba(172, 118, 86, 0.68)',
+        veinLight: 'rgba(238, 229, 212, 0.55)'
+      };
+
+      function drawWithWrap(drawFn, cx, cy) {
+        [-size, 0, size].forEach(ox => {
+          [-size, 0, size].forEach(oy => {
+            if (cx + ox > -260 && cx + ox < size + 260 && cy + oy > -260 && cy + oy < size + 260) {
+              aCtx.save();
+              aCtx.translate(cx + ox, cy + oy);
+              drawFn(aCtx);
+              aCtx.restore();
+            }
+          });
+        });
+      }
+
+      // Folha de Palmeira / Areca elegante
+      function drawPalmFrond(ctx, angle, scale, color) {
+        ctx.rotate(angle);
+        ctx.scale(scale, scale);
+
+        // Haste central arqueada
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(0, 110);
+        ctx.quadraticCurveTo(14, 0, 4, -125);
+        ctx.stroke();
+
+        // Folíolos laterais finos e alongados
+        const leaflets = 15;
+        for (let i = 0; i < leaflets; i++) {
+          const t = i / (leaflets - 1);
+          const sy = 90 - t * 200;
+          const sx = Math.sin(t * Math.PI) * 9;
+          const len = Math.sin(t * Math.PI * 0.88 + 0.18) * 76 + 16;
+
+          [-1, 1].forEach(side => {
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.quadraticCurveTo(
+              sx + side * len * 0.55,
+              sy - 14 - t * 10,
+              sx + side * len,
+              sy - 4 - t * 18
+            );
+            ctx.quadraticCurveTo(
+              sx + side * len * 0.52,
+              sy - 3 - t * 8,
+              sx,
+              sy + 5
+            );
+            ctx.closePath();
+            ctx.fill();
+          });
+        }
+      }
+
+      // Folha Tropical Larga / Bananeira-Palmares
+      function drawBroadTropicalLeaf(ctx, angle, scale, fillColor) {
+        ctx.rotate(angle);
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = fillColor;
+        ctx.beginPath();
+        ctx.moveTo(0, 95);
+        ctx.bezierCurveTo(-52, 55, -58, -35, 0, -105);
+        ctx.bezierCurveTo(58, -35, 52, 55, 0, 95);
+        ctx.closePath();
+        ctx.fill();
+
+        // Nervura central e nervuras laterais delicadas
+        ctx.strokeStyle = palette.veinLight;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(0, 98);
+        ctx.lineTo(0, -96);
+        ctx.stroke();
+
+        ctx.lineWidth = 1.3;
+        for (let v = -65; v <= 60; v += 24) {
+          const span = (1 - Math.abs(v) / 110) * 34;
+          ctx.beginPath();
+          ctx.moveTo(0, v);
+          ctx.quadraticCurveTo(-span * 0.5, v - 8, -span, v - 14);
+          ctx.moveTo(0, v);
+          ctx.quadraticCurveTo(span * 0.5, v - 8, span, v - 14);
+          ctx.stroke();
+        }
+      }
+
+      // Folha Leque / Palmeira Licuala
+      function drawFanPalm(ctx, angle, scale, fillColor) {
+        ctx.rotate(angle);
+        ctx.scale(scale, scale);
+
+        ctx.strokeStyle = fillColor;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, 95);
+        ctx.lineTo(0, 12);
+        ctx.stroke();
+
+        const rays = 9;
+        for (let r = 0; r < rays; r++) {
+          const a = -1.15 + (r / (rays - 1)) * 2.30;
+          ctx.save();
+          ctx.translate(0, 12);
+          ctx.rotate(a);
+          ctx.fillStyle = fillColor;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(-10, -86);
+          ctx.lineTo(0, -94);
+          ctx.lineTo(10, -86);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Composição botânica equilibrada ao longo do tile 1024x1024
+      drawWithWrap(ctx => drawPalmFrond(ctx, -0.35, 1.15, palette.oliveDark), 180, 210);
+      drawWithWrap(ctx => drawBroadTropicalLeaf(ctx, 0.42, 0.95, palette.fendiTaupe), 275, 295);
+
+      drawWithWrap(ctx => drawFanPalm(ctx, 0.25, 1.05, palette.sandBrown), 660, 190);
+      drawWithWrap(ctx => drawPalmFrond(ctx, 0.62, 0.98, palette.sageGreen), 790, 290);
+
+      drawWithWrap(ctx => drawBroadTropicalLeaf(ctx, -0.48, 1.08, palette.sageGreen), 460, 510);
+      drawWithWrap(ctx => drawPalmFrond(ctx, 0.18, 1.12, palette.warmTerracotta), 565, 560);
+
+      drawWithWrap(ctx => drawFanPalm(ctx, -0.32, 1.02, palette.oliveDark), 170, 770);
+      drawWithWrap(ctx => drawBroadTropicalLeaf(ctx, 0.35, 0.92, palette.sandBrown), 285, 835);
+
+      drawWithWrap(ctx => drawPalmFrond(ctx, -0.55, 1.16, palette.fendiTaupe), 760, 760);
+      drawWithWrap(ctx => drawBroadTropicalLeaf(ctx, 0.22, 0.96, palette.oliveDark), 860, 845);
+
+      const map = new THREE.CanvasTexture(albedoCanvas);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(2.2, 1.6);
+      map.anisotropy = 8;
+
+      const normalMap = heightToNormalTexture(bumpCanvas, 1.25);
+      normalMap.repeat.set(6, 5);
+
+      return { map, normalMap };
+    }
+
+    const fabricMaps = createAcquablockPalmaresBegeMaps();
+
+    const cushionFabricMaterial = new THREE.MeshStandardMaterial({
+      name: 'Acquablock_Karsten_Palmares_Bege',
+      map: fabricMaps.map,
+      normalMap: fabricMaps.normalMap,
+      normalScale: new THREE.Vector2(0.42, 0.42),
+      roughness: 0.64,
+      metalness: 0.03
+    });
+
+    const cushionPipingMaterial = new THREE.MeshStandardMaterial({
+      name: 'Vivo_Linho_Bege_Fendi',
+      color: 0xb09f86,
+      roughness: 0.62,
+      metalness: 0.04
+    });
+
+    const accentPillowMaterial = new THREE.MeshStandardMaterial({
+      name: 'Acquablock_Liso_Oliva_Areia',
+      color: 0x6b7458,
+      normalMap: fabricMaps.normalMap,
+      normalScale: new THREE.Vector2(0.32, 0.32),
+      roughness: 0.66,
+      metalness: 0.03
+    });
+
+    const allMaterials = [
+      jatobaMaterial,
+      ...roxinhoMaterials,
+      blackSteelMaterial,
+      screwBlackMaterial,
+      orangeWheelMaterial,
+      wheelCoreMaterial,
+      cushionFabricMaterial,
+      cushionPipingMaterial,
+      accentPillowMaterial
+    ];
+
+    // =========================================================================
+    // 6. CONSTRUÇÃO DO MODELO 3D ("Banco_Jatoba_Roxinho")
+    //    Base das rodas em Y = 0 | Centralizado em X = 0, Z = 0
+    //    Dimensões Exatas: 1,32m (X) x 1,00m (Z) x 0,82m (Y)
+    // =========================================================================
+    const W = 1.32;  // Comprimento total (Eixo X)
+    const D = 1.00;  // Largura / Profundidade total (Eixo Z)
+    const H = 0.82;  // Altura total até o topo do encosto (Eixo Y)
+
+    const casterTotalH = 0.078; // Altura total do rodízio (suporte aço preto + roda laranja)
+    const sideApronH = 0.145;   // Altura da viga lateral robusta em Jatobá (14,5 cm)
+    const sideApronT = 0.042;   // Espessura da prancha lateral em Jatobá (4,2 cm)
+    const baseTopY = casterTotalH + sideApronH; // 0,223 m (topo da moldura do assento)
+    const frontRailH = 0.085;   // Travessa frontal/traseira da moldura do assento
+    const frontRailD = 0.055;   // Largura da travessa frontal/traseira em Jatobá
+
+    const benchGroup = new THREE.Group();
+    benchGroup.name = 'Banco_Jatoba_Roxinho';
+    scene.add(benchGroup);
+
+    const frameJatobaGroup = new THREE.Group();
+    frameJatobaGroup.name = 'Estrutura_Madeira_Jatoba';
+    benchGroup.add(frameJatobaGroup);
+
+    const seatRoxinhoGroup = new THREE.Group();
+    seatRoxinhoGroup.name = 'Assento_Ripas_Roxinho';
+    benchGroup.add(seatRoxinhoGroup);
+
+    const backrestGroup = new THREE.Group();
+    backrestGroup.name = 'Encosto_Jatoba_e_Roxinho';
+    benchGroup.add(backrestGroup);
+
+    const castersGroup = new THREE.Group();
+    castersGroup.name = 'Rodizios_Aco_Preto_Rodas_Laranjas';
+    benchGroup.add(castersGroup);
+
+    const upholsteryGroup = new THREE.Group();
+    upholsteryGroup.name = 'Colchao_e_Estofado_Sob_Medida';
+    upholsteryGroup.visible = false; // Oculto inicialmente até clicar em "Adicionar Estofado"
+    benchGroup.add(upholsteryGroup);
+
+    const animatedWheels = [];
+    const casterSwivels = [];
+    let seatMattressRef = null;
+    let backPillowRef = null;
+    const lumbarPillowsRef = [];
+
+    function createWoodPart(w, h, d, radius, mat, x, y, z, parent, name = '') {
+      const safeR = Math.min(radius, w * 0.45, h * 0.45, d * 0.45);
+      const geo = new RoundedBoxGeometry(w, h, d, 3, safeR);
+      const mesh = new THREE.Mesh(geo, mat);
+      if (name) mesh.name = name;
+      mesh.position.set(x, y, z);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
+    }
+
+    // Parafuso sextavado/escareado preto aparente com arruela (como na foto)
+    function addWoodScrew(x, y, z, parent, rotX = 0, rotY = 0, rotZ = 0) {
+      const screwGroup = new THREE.Group();
+      screwGroup.position.set(x, y, z);
+      screwGroup.rotation.set(rotX, rotY, rotZ);
+
+      const washer = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.0085, 0.0085, 0.002, 16),
+        screwBlackMaterial
+      );
+      screwGroup.add(washer);
+
+      const head = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.0055, 0.0055, 0.004, 16),
+        screwBlackMaterial
+      );
+      head.position.y = 0.002;
+      screwGroup.add(head);
+
+      parent.add(screwGroup);
+    }
+
+    // -------------------------------------------------------------------------
+    // A. ESTRUTURA DA BASE EM JATOBÁ (1,32m x 1,00m)
+    // -------------------------------------------------------------------------
+    const innerSpanX = W - sideApronT * 2; // 1,236 m
+
+    // 2 Laterais externas robustas em Jatobá (cobrem a profundidade total Z = 1,00m)
+    [-W / 2 + sideApronT / 2, W / 2 - sideApronT / 2].forEach((x, idx) => {
+      createWoodPart(
+        sideApronT,
+        sideApronH,
+        D,
+        0.004,
+        jatobaMaterial,
+        x,
+        casterTotalH + sideApronH / 2,
+        0,
+        frameJatobaGroup,
+        `Lateral_Base_Jatoba_${idx}`
+      );
+    });
+
+    // Travessa frontal e traseira em Jatobá encaixadas entre as laterais
+    const zFrontRail = D / 2 - frontRailD / 2;
+    const zBackRail  = -D / 2 + frontRailD / 2;
+    [zFrontRail, zBackRail].forEach((z, idx) => {
+      createWoodPart(
+        innerSpanX,
+        frontRailH,
+        frontRailD,
+        0.003,
+        jatobaMaterial,
+        0,
+        baseTopY - frontRailH / 2,
+        z,
+        frameJatobaGroup,
+        `Travessa_Base_Jatoba_${idx}`
+      );
+    });
+
+    // 3 Longarinas internas de sustentação do estrado em Jatobá (visíveis entre as ripas de Roxinho)
+    const slatThick = 0.024;
+    const bearerH = 0.055;
+    const bearerW = 0.042;
+    const bearerLenZ = D - frontRailD * 2 + 0.01;
+    const bearerY = baseTopY - slatThick - bearerH / 2;
+
+    [-innerSpanX * 0.30, 0, innerSpanX * 0.30].forEach((bx, idx) => {
+      createWoodPart(
+        bearerW,
+        bearerH,
+        bearerLenZ,
+        0.002,
+        jatobaMaterial,
+        bx,
+        bearerY,
+        0,
+        frameJatobaGroup,
+        `Longarina_Estrado_Jatoba_${idx}`
+      );
+    });
+
+    // Sapatas/blocos de montagem dos rodízios nos 4 cantos internos
+    [-W / 2 + sideApronT + 0.045, W / 2 - sideApronT - 0.045].forEach((cx, xi) => {
+      [-D / 2 + 0.075, D / 2 - 0.075].forEach((cz, zi) => {
+        createWoodPart(
+          0.09,
+          0.045,
+          0.09,
+          0.002,
+          jatobaMaterial,
+          cx,
+          casterTotalH + 0.0225,
+          cz,
+          frameJatobaGroup,
+          `Bloco_Canto_Rodizio_${xi}_${zi}`
+        );
+      });
+    });
+
+    // -------------------------------------------------------------------------
+    // B. ASSENTO EM RIPAS DE ROXINHO (6 Tábuas Espaçadas com Parafusos Aparentes)
+    // -------------------------------------------------------------------------
+    const seatSlatCount = 6;
+    const seatSlatLenX = innerSpanX - 0.014; // Pequena folga lateral estética (7 mm de cada lado)
+    const seatDepthClear = D - frontRailD * 2 - 0.022;
+    const slatGap = 0.018;
+    const seatSlatW = (seatDepthClear - slatGap * (seatSlatCount - 1)) / seatSlatCount;
+    const slatY = baseTopY - slatThick / 2;
+
+    for (let i = 0; i < seatSlatCount; i++) {
+      const zPos = -seatDepthClear / 2 + seatSlatW / 2 + i * (seatSlatW + slatGap) + 0.008;
+      const mat = roxinhoMaterials[i % roxinhoMaterials.length];
+
+      createWoodPart(
+        seatSlatLenX,
+        slatThick,
+        seatSlatW,
+        0.003,
+        mat,
+        0,
+        slatY,
+        zPos,
+        seatRoxinhoGroup,
+        `Ripa_Assento_Roxinho_${i + 1}`
+      );
+
+      // Parafusos pretos aparentes nas duas pontas de cada ripa (fiel à foto)
+      const screwOffsetX = seatSlatLenX / 2 - 0.026;
+      addWoodScrew(-screwOffsetX, slatY + slatThick / 2 + 0.0005, zPos, seatRoxinhoGroup);
+      addWoodScrew( screwOffsetX, slatY + slatThick / 2 + 0.0005, zPos, seatRoxinhoGroup);
+    }
+
+    // -------------------------------------------------------------------------
+    // C. ENCOSTO INCLINADO EM MOLDURA DE JATOBÁ E PRANCHAS DE ROXINHO (H = 0,82m)
+    // -------------------------------------------------------------------------
+    const backTiltAngle = -0.175; // ~10 graus de inclinação ergonômica para trás
+    const backBottomY = baseTopY - 0.01;
+    const backVerticalH = H - backBottomY;
+    const backSlopeLen = backVerticalH / Math.cos(backTiltAngle);
+
+    // Pivot posicionado na traseira da base para que o topo atinja exatamente Y = 0,82m e Z = -0,50m
+    const backPivotZ = -D / 2 + 0.048;
+    backrestGroup.position.set(0, backBottomY, backPivotZ);
+    backrestGroup.rotation.x = backTiltAngle;
+
+    const backTotalW = innerSpanX;
+    const backSidePostW = 0.055;
+    const backTopRailH = 0.055;
+    const backFrameD = 0.048;
+
+    // Montantes laterais do encosto em Jatobá
+    [-backTotalW / 2 + backSidePostW / 2, backTotalW / 2 - backSidePostW / 2].forEach((bx, idx) => {
+      createWoodPart(
+        backSidePostW,
+        backSlopeLen,
+        backFrameD,
+        0.004,
+        jatobaMaterial,
+        bx,
+        backSlopeLen / 2,
+        0,
+        backrestGroup,
+        `Montante_Encosto_Jatoba_${idx}`
+      );
+    });
+
+    // Travessa superior do encosto em Jatobá (fechando o quadro até Y = 0,82m)
+    const backInnerW = backTotalW - backSidePostW * 2;
+    createWoodPart(
+      backInnerW,
+      backTopRailH,
+      backFrameD,
+      0.004,
+      jatobaMaterial,
+      0,
+      backSlopeLen - backTopRailH / 2,
+      0,
+      backrestGroup,
+      'Travessa_Superior_Encosto_Jatoba'
+    );
+
+    // 4 Pranchas horizontais largas juntas em Roxinho formando o painel do encosto
+    const panelBoardsCount = 4;
+    const panelTotalH = backSlopeLen - backTopRailH - 0.015;
+    const boardH = panelTotalH / panelBoardsCount;
+    const boardThick = 0.024;
+    const boardZ = 0.004;
+
+    for (let b = 0; b < panelBoardsCount; b++) {
+      const by = 0.015 + boardH / 2 + b * boardH;
+      const mat = roxinhoMaterials[(b + 1) % roxinhoMaterials.length];
+
+      createWoodPart(
+        backInnerW - 0.002,
+        boardH - 0.0015,
+        boardThick,
+        0.002,
+        mat,
+        0,
+        by,
+        boardZ,
+        backrestGroup,
+        `Prancha_Encosto_Roxinho_${b + 1}`
+      );
+
+      // Parafusos pretos aparentes nas bordas laterais de cada prancha do encosto (conforme a foto)
+      const screwX = backInnerW / 2 - 0.024;
+      addWoodScrew(-screwX, by, boardZ + boardThick / 2 + 0.0005, backrestGroup, Math.PI / 2, 0, 0);
+      addWoodScrew( screwX, by, boardZ + boardThick / 2 + 0.0005, backrestGroup, Math.PI / 2, 0, 0);
+    }
+
+    // Travessas traseiras de reforço estrutural do encosto em Jatobá
+    [-backInnerW * 0.28, backInnerW * 0.28].forEach((rx, idx) => {
+      createWoodPart(
+        0.042,
+        backSlopeLen - backTopRailH,
+        0.020,
+        0.002,
+        jatobaMaterial,
+        rx,
+        (backSlopeLen - backTopRailH) / 2,
+        -boardThick / 2 - 0.010,
+        backrestGroup,
+        `Reforco_Traseiro_Encosto_${idx}`
+      );
+    });
+
+    // -------------------------------------------------------------------------
+    // D. SUPORTE DE RODINHA EM AÇO PRETO COM RODAS LARANJAS (4 CANTOS)
+    //    Base das rodas tocando exatamente Y = 0
+    // -------------------------------------------------------------------------
+    function createIndustrialCaster(x, z, swivelAngle, index) {
+      const casterUnit = new THREE.Group();
+      casterUnit.name = `Rodizio_Industrial_${index + 1}`;
+      casterUnit.position.set(x, 0, z);
+      castersGroup.add(casterUnit);
+
+      // 1. Chapa superior de fixação em aço preto fosco (tocando a base da madeira em Y = casterTotalH)
+      const topPlate = new THREE.Mesh(
+        new RoundedBoxGeometry(0.068, 0.005, 0.068, 2, 0.0015),
+        blackSteelMaterial
+      );
+      topPlate.position.y = casterTotalH - 0.0025;
+      topPlate.castShadow = true;
+      casterUnit.add(topPlate);
+
+      // 4 Parafusos nos cantos da chapa de fixação
+      [-0.024, 0.024].forEach(px => {
+        [-0.024, 0.024].forEach(pz => {
+          const bolt = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.0035, 0.0035, 0.006, 10),
+            screwBlackMaterial
+          );
+          bolt.position.set(px, casterTotalH - 0.004, pz);
+          casterUnit.add(bolt);
+        });
+      });
+
+      // Grupo giratório (garfo em aço preto + roda laranja)
+      const swivelGroup = new THREE.Group();
+      swivelGroup.rotation.y = swivelAngle;
+      casterUnit.add(swivelGroup);
+      casterSwivels.push({ group: swivelGroup, baseAngle: swivelAngle });
+
+      // Rolamento/anel giratório em aço preto
+      const raceway = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.024, 0.026, 0.012, 20),
+        blackSteelMaterial
+      );
+      raceway.position.y = casterTotalH - 0.010;
+      raceway.castShadow = true;
+      swivelGroup.add(raceway);
+
+      // Roda em Poliuretano Laranja (Raio = 0,026m -> Diâmetro = 52mm, tocando Y = 0)
+      const wheelRadius = 0.026;
+      const wheelWidth = 0.024;
+      const wheelZOffset = 0.014;
+
+      const wheelPivot = new THREE.Group();
+      wheelPivot.position.set(0, wheelRadius, wheelZOffset);
+      swivelGroup.add(wheelPivot);
+      animatedWheels.push(wheelPivot);
+
+      const wheelMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(wheelRadius, wheelRadius, wheelWidth, 28),
+        orangeWheelMaterial
+      );
+      wheelMesh.rotation.z = Math.PI / 2;
+      wheelMesh.castShadow = true;
+      wheelMesh.receiveShadow = true;
+      wheelPivot.add(wheelMesh);
+
+      // Núcleo / cubo central preto da roda
+      const hubMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(wheelRadius * 0.52, wheelRadius * 0.52, wheelWidth + 0.002, 20),
+        wheelCoreMaterial
+      );
+      hubMesh.rotation.z = Math.PI / 2;
+      wheelPivot.add(hubMesh);
+
+      // Garfo lateral em U em aço preto fosco abraçando a roda laranja
+      [-wheelWidth / 2 - 0.004, wheelWidth / 2 + 0.004].forEach(fx => {
+        const forkArm = new THREE.Mesh(
+          new RoundedBoxGeometry(0.004, 0.046, 0.036, 2, 0.001),
+          blackSteelMaterial
+        );
+        forkArm.position.set(fx, wheelRadius + 0.018, wheelZOffset * 0.65);
+        forkArm.rotation.x = -0.22;
+        forkArm.castShadow = true;
+        swivelGroup.add(forkArm);
+      });
+
+      // Eixo passante da roda em aço
+      const axle = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.0045, 0.0045, wheelWidth + 0.014, 14),
+        screwBlackMaterial
+      );
+      axle.rotation.z = Math.PI / 2;
+      axle.position.set(0, wheelRadius, wheelZOffset);
+      swivelGroup.add(axle);
+    }
+
+    const casterPositions = [
+      { x: -W / 2 + sideApronT + 0.045, z:  D / 2 - 0.075, angle:  0.45 },
+      { x:  W / 2 - sideApronT - 0.045, z:  D / 2 - 0.075, angle: -0.35 },
+      { x: -W / 2 + sideApronT + 0.045, z: -D / 2 + 0.075, angle:  0.20 },
+      { x:  W / 2 - sideApronT - 0.045, z: -D / 2 + 0.075, angle: -0.50 }
+    ];
+    casterPositions.forEach((c, idx) => createIndustrialCaster(c.x, c.z, c.angle, idx));
+
+    // -------------------------------------------------------------------------
+    // E. NOVO CONJUNTO DE ESTOFADO TERACOTA BOUCLÉ + ALMOFADAS LOMBARES
+    // -------------------------------------------------------------------------
+    function buildCustomCushionAndBackrest() {
+      const cushionW = innerSpanX - 0.008; // 1,228 m (encaixa perfeitamente entre as laterais de Jatobá)
+      const seatCushionThick = 0.13;       // 13 cm de espessura de espuma macia
+      const backCushionThick = 0.115;      // 11,5 cm de espessura do encosto estofado
+
+      // 1. Colchão Principal do Assento em Bouclé Terracota com Gomos Horizontais
+      const seatFrontZ = D / 2 - 0.015;
+      const seatBackZ = backPivotZ + backFrameD / 2 + 0.01;
+      const seatCushionD = seatFrontZ - seatBackZ;
+      const seatCushionCenterZ = (seatFrontZ + seatBackZ) / 2;
+      const seatCushionCenterY = baseTopY + seatCushionThick / 2;
+
+      const seatContainer = new THREE.Group();
+      seatContainer.name = 'Conjunto_Assento_Boucle';
+      seatContainer.position.set(0, seatCushionCenterY, seatCushionCenterZ);
+      seatContainer.userData.targetY = seatCushionCenterY;
+      upholsteryGroup.add(seatContainer);
+      seatMattressRef = seatContainer;
+
+      const seatMattress = new THREE.Mesh(
+        new RoundedBoxGeometry(cushionW, seatCushionThick, seatCushionD, 6, 0.032),
+        cushionFabricMaterial
+      );
+      seatMattress.name = 'Colchao_Assento_Boucle_Terracota';
+      seatMattress.castShadow = true;
+      seatMattress.receiveShadow = true;
+      seatContainer.add(seatMattress);
+
+      // Vivo/debrum em couro caramelo escuro contornando o colchão
+      [-seatCushionThick * 0.36, seatCushionThick * 0.36].forEach((py, idx) => {
+        const piping = new THREE.Mesh(
+          new RoundedBoxGeometry(cushionW + 0.005, 0.007, seatCushionD + 0.005, 3, 0.0035),
+          cushionPipingMaterial
+        );
+        piping.name = `Vivo_Couro_Assento_${idx + 1}`;
+        piping.position.y = py;
+        seatContainer.add(piping);
+      });
+
+      // Costuras em gomos verticais (3 divisões acolchoadas)
+      [-cushionW * 0.17, cushionW * 0.17].forEach(sx => {
+        const seam = new THREE.Mesh(
+          new RoundedBoxGeometry(0.004, seatCushionThick + 0.002, seatCushionD + 0.002, 2, 0.001),
+          cushionPipingMaterial
+        );
+        seam.position.x = sx;
+        seatContainer.add(seam);
+      });
+
+      // 2. Almofadão Estofado do Encosto em Bouclé Terracota
+      const backPillowGroup = new THREE.Group();
+      backPillowGroup.name = 'Almofadao_Encosto_Boucle';
+      backPillowGroup.position.set(0, backBottomY, backPivotZ);
+      backPillowGroup.rotation.x = backTiltAngle;
+      backPillowGroup.userData.targetY = backBottomY;
+      upholsteryGroup.add(backPillowGroup);
+      backPillowRef = backPillowGroup;
+
+      const backPillowH = backSlopeLen - seatCushionThick * 0.85 - 0.015;
+      const backPillowCenterY = seatCushionThick * 0.85 + backPillowH / 2;
+      const backPillowCenterZ = boardZ + boardThick / 2 + backCushionThick / 2 + 0.003;
+
+      const backPillow = new THREE.Mesh(
+        new RoundedBoxGeometry(cushionW, backPillowH, backCushionThick, 6, 0.032),
+        cushionFabricMaterial
+      );
+      backPillow.name = 'Estofado_Encosto_Terracota';
+      backPillow.position.set(0, backPillowCenterY, backPillowCenterZ);
+      backPillow.castShadow = true;
+      backPillow.receiveShadow = true;
+      backPillowGroup.add(backPillow);
+
+      // Costuras verticais alinhadas com os gomos do assento
+      [-cushionW * 0.17, cushionW * 0.17].forEach(sx => {
+        const backSeam = new THREE.Mesh(
+          new RoundedBoxGeometry(0.004, backPillowH + 0.002, backCushionThick + 0.002, 2, 0.001),
+          cushionPipingMaterial
+        );
+        backSeam.position.set(sx, backPillowCenterY, backPillowCenterZ);
+        backPillowGroup.add(backSeam);
+      });
+
+      // 3. Duas Almofadas Lombares Decorativas em Veludo Verde-Oliva
+      const lumbarW = 0.44;
+      const lumbarH = 0.23;
+      const lumbarD = 0.095;
+      const lumbarY = baseTopY + seatCushionThick + lumbarH * 0.44;
+      const lumbarZ = backPivotZ + backCushionThick + 0.085;
+
+      [-0.31, 0.31].forEach((lx, idx) => {
+        const pillow = new THREE.Mesh(
+          new RoundedBoxGeometry(lumbarW, lumbarH, lumbarD, 6, 0.036),
+          accentPillowMaterial
+        );
+        pillow.name = `Almofada_Lombar_Verde_${idx + 1}`;
+        pillow.position.set(lx, lumbarY, lumbarZ);
+        pillow.rotation.set(-0.24, lx > 0 ? -0.06 : 0.06, lx > 0 ? -0.03 : 0.03);
+        pillow.castShadow = true;
+        pillow.receiveShadow = true;
+        pillow.userData.targetY = lumbarY;
+        upholsteryGroup.add(pillow);
+        lumbarPillowsRef.push(pillow);
+      });
+    }
+    buildCustomCushionAndBackrest();
+
+    // =========================================================================
+    // 7. LINHAS DE COTA TÉCNICAS 3D (1,32m x 1,00m x 0,82m — FORA DO .GLB)
+    // =========================================================================
+    const dimensionsGroup = new THREE.Group();
+    scene.add(dimensionsGroup);
+
+    function createTextSprite(text) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = 'rgba(15, 18, 24, 0.90)';
+      ctx.beginPath();
+      ctx.roundRect(16, 8, 224, 48, 12);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(168, 85, 247, 0.85)';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.font = 'bold 25px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 128, 33);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
+      sprite.scale.set(0.36, 0.09, 1);
+      return sprite;
+    }
+
+    function addDimensionLine(p1, p2, labelText, labelOffset) {
+      const lineMat = new THREE.LineBasicMaterial({ color: 0xa855f7 });
+      dimensionsGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...p1), new THREE.Vector3(...p2)]), lineMat));
+
+      const tickSize = 0.022;
+      [p1, p2].forEach(pt => {
+        dimensionsGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(pt[0], pt[1] - tickSize, pt[2]),
+          new THREE.Vector3(pt[0], pt[1] + tickSize, pt[2])
+        ]), lineMat));
+      });
+
+      const sprite = createTextSprite(labelText);
+      sprite.position.set(
+        (p1[0] + p2[0]) / 2 + labelOffset[0],
+        (p1[1] + p2[1]) / 2 + labelOffset[1],
+        (p1[2] + p2[2]) / 2 + labelOffset[2]
+      );
+      dimensionsGroup.add(sprite);
+    }
+
+    // Comprimento: 1,32 m (Eixo X)
+    addDimensionLine([-W / 2, 0.02, D / 2 + 0.14], [W / 2, 0.02, D / 2 + 0.14], '1,32 m', [0, 0.055, 0]);
+    // Largura / Profundidade: 1,00 m (Eixo Z)
+    addDimensionLine([W / 2 + 0.14, 0.02, -D / 2], [W / 2 + 0.14, 0.02, D / 2], '1,00 m', [0.11, 0.055, 0]);
+    // Altura Total: 0,82 m (Eixo Y)
+    addDimensionLine([W / 2 + 0.14, 0, -D / 2], [W / 2 + 0.14, H, -D / 2], '0,82 m', [0.14, 0, 0]);
+
+    // =========================================================================
+    // 8. EXPORTAÇÃO glTF 2.0 BINÁRIO (.GLB) EXCLUSIVA DO GRUPO DO BANCO
+    // =========================================================================
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3500);
+    }
+
+    const btnExportGlb = document.getElementById('btn-export-glb');
+    const btnExportLabel = btnExportGlb.querySelector('span');
+
+    function triggerGlbDownload() {
+      if (btnExportGlb.disabled) return;
+      btnExportGlb.disabled = true;
+      btnExportLabel.textContent = 'Gerando .GLB...';
+
+      setTimeout(() => {
+        const exporter = new GLTFExporter();
+        exporter.parse(
+          benchGroup,
+          (result) => {
+            const blob = new Blob([result], { type: 'model/gltf-binary' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.style.display = 'none';
+            link.href = url;
+            link.download = 'banco-jatoba-roxinho.glb';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            btnExportGlb.disabled = false;
+            btnExportLabel.textContent = 'Baixar Modelo (.GLB)';
+            showToast('Arquivo banco-jatoba-roxinho.glb baixado com sucesso!');
+          },
+          (error) => {
+            console.error('Erro ao exportar GLB:', error);
+            btnExportGlb.disabled = false;
+            btnExportLabel.textContent = 'Baixar Modelo (.GLB)';
+            showToast('Erro ao gerar o arquivo .GLB.');
+          },
+          { binary: true }
+        );
+      }, 40);
+    }
+
+    btnExportGlb.addEventListener('click', triggerGlbDownload);
+
+    const linkDownloadGlb = document.getElementById('link-download-glb');
+    if (linkDownloadGlb) {
+      linkDownloadGlb.addEventListener('click', (e) => {
+        e.preventDefault();
+        triggerGlbDownload();
+      });
+    }
+
+    // =========================================================================
+    // 9. CONTROLES INTERATIVOS & ENQUADRAMENTO RESPONSIVO (DESKTOP / MOBILE)
+    // =========================================================================
+    const btnMinimizeUi = document.getElementById('btn-minimize-ui');
+    if (btnMinimizeUi) {
+      const minLabel = btnMinimizeUi.querySelector('span');
+      const minIcon = btnMinimizeUi.querySelector('svg');
+      btnMinimizeUi.addEventListener('click', () => {
+        const isMinimized = document.body.classList.toggle('ui-minimized');
+        minLabel.textContent = isMinimized ? 'Mostrar botões' : 'Minimizar botões';
+        minIcon.innerHTML = isMinimized
+          ? '<polyline points="18 15 12 9 6 15"/>'
+          : '<polyline points="6 9 12 15 18 9"/>';
+      });
+    }
+
+    const hudHeader = document.getElementById('hud-header');
+    const btnToggleInfo = document.getElementById('btn-toggle-info');
+    if (btnToggleInfo) {
+      btnToggleInfo.addEventListener('click', () => {
+        hudHeader.classList.toggle('collapsed');
+        btnToggleInfo.textContent = hudHeader.classList.contains('collapsed') ? 'Medidas' : 'Ocultar';
+      });
+    }
+
+    let isWireframe = false;
+    let hasCushion = false;
+    let cushionAnimProgress = 1;
+    let isTurntableActive = false;
+
+    const btnToggleCushion = document.getElementById('btn-toggle-cushion');
+    const cushionBtnLabel = btnToggleCushion.querySelector('span');
+    btnToggleCushion.addEventListener('click', () => {
+      hasCushion = !hasCushion;
+      btnToggleCushion.classList.toggle('active', hasCushion);
+      cushionBtnLabel.textContent = hasCushion ? 'Retirar Estofado' : 'Adicionar Estofado';
+
+      if (hasCushion) {
+        upholsteryGroup.visible = true;
+        cushionAnimProgress = 0;
+        showToast('Estofado Acquablock Karsten Palmares Bege adicionado!');
+      } else {
+        upholsteryGroup.visible = false;
+        showToast('Estofado retirado.');
+      }
+    });
+
+    const btnTurntable = document.getElementById('btn-turntable');
+    btnTurntable.addEventListener('click', () => {
+      isTurntableActive = !isTurntableActive;
+      btnTurntable.classList.toggle('active', isTurntableActive);
+      showToast(isTurntableActive ? 'Rotação 360° e giro dos rodízios ativados!' : 'Rotação 360° pausada.');
+    });
+
+    const btnDimensions = document.getElementById('btn-dimensions');
+    btnDimensions.addEventListener('click', () => {
+      dimensionsGroup.visible = !dimensionsGroup.visible;
+      btnDimensions.classList.toggle('active', dimensionsGroup.visible);
+    });
+
+    const btnWireframe = document.getElementById('btn-wireframe');
+    btnWireframe.addEventListener('click', () => {
+      isWireframe = !isWireframe;
+      allMaterials.forEach(mat => {
+        mat.wireframe = isWireframe;
+      });
+      btnWireframe.classList.toggle('active', isWireframe);
+    });
+
+    function getResponsiveFactor() {
+      const aspect = window.innerWidth / window.innerHeight;
+      return aspect < 1 ? Math.min(1.85, Math.max(1.15, 1.05 / aspect)) : 1.0;
+    }
+
+    function getCameraPreset(viewKey) {
+      const scale = getResponsiveFactor();
+      const presets = {
+        iso:    { pos: [1.85 * scale, 1.35 * Math.sqrt(scale), 2.15 * scale], target: [0, 0.36, 0] },
+        front:  { pos: [0, 0.55, 2.55 * scale],                               target: [0, 0.38, 0] },
+        side:   { pos: [2.35 * scale, 0.58, 0],                               target: [0, 0.38, 0] },
+        top:    { pos: [0, 2.75 * scale, 0.01],                               target: [0, 0.35, 0] },
+        caster: { pos: [1.05 * scale, 0.24, 0.92 * scale],                    target: [0.57, 0.06, 0.42] }
+      };
+      return presets[viewKey] || presets.iso;
+    }
+
+    let currentView = 'iso';
+    let camAnim = null;
+
+    function updateResponsiveCamera(immediate = false) {
+      const aspect = window.innerWidth / window.innerHeight;
+      camera.aspect = aspect;
+      camera.fov = aspect < 0.75 ? 46 : (aspect < 1.1 ? 42 : 38);
+      camera.updateProjectionMatrix();
+
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      composer.setSize(window.innerWidth, window.innerHeight);
+      bloomPass.setSize(window.innerWidth, window.innerHeight);
+
+      if (immediate) {
+        const preset = getCameraPreset(currentView);
+        camera.position.set(...preset.pos);
+        controls.target.set(...preset.target);
+        controls.update();
+      }
+    }
+
+    updateResponsiveCamera(true);
+
+    const camButtons = document.querySelectorAll('.hud-cameras button');
+    camButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentView = btn.dataset.view;
+        const preset = getCameraPreset(currentView);
+
+        camButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        camAnim = {
+          startPos: camera.position.clone(),
+          endPos: new THREE.Vector3(...preset.pos),
+          startTarget: controls.target.clone(),
+          endTarget: new THREE.Vector3(...preset.target),
+          progress: 0
+        };
+      });
+    });
+
+    controls.addEventListener('start', () => {
+      camAnim = null;
+    });
+
+    window.addEventListener('resize', () => updateResponsiveCamera(false));
+
+    // =========================================================================
+    // 10. LOOP DE ANIMAÇÃO
+    // =========================================================================
+    // 10. LOOP DE ANIMAÇÃO (ENCAIXE DO ESTOFADO, GIRO 360° E RODÍZIOS)
+    // =========================================================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      // Animação suave de encaixe (drop-in) ao adicionar o estofado
+      if (hasCushion && cushionAnimProgress < 1) {
+        cushionAnimProgress = Math.min(1, cushionAnimProgress + dt * 2.2);
+        const easeOutBack = 1 - Math.pow(1 - cushionAnimProgress, 3);
+        const dropOffset = (1 - easeOutBack) * 0.28;
+
+        if (seatMattressRef) {
+          seatMattressRef.position.y = seatMattressRef.userData.targetY + dropOffset;
+        }
+        if (backPillowRef) {
+          backPillowRef.position.y = backPillowRef.userData.targetY + dropOffset * 1.25;
+        }
+        lumbarPillowsRef.forEach((p, idx) => {
+          const delayFactor = Math.max(0, Math.min(1, (cushionAnimProgress - 0.15 - idx * 0.08) / 0.75));
+          const pEase = 1 - Math.pow(1 - delayFactor, 3);
+          p.position.y = p.userData.targetY + (1 - pEase) * 0.36;
+        });
+      }
+
+      // Animação de apresentação 360° + rotação das rodas laranjas e garfos dos rodízios
+      if (isTurntableActive) {
+        benchGroup.rotation.y += dt * 0.55;
+        animatedWheels.forEach(wheel => {
+          wheel.rotation.x += dt * 4.2;
+        });
+        casterSwivels.forEach((swivel, i) => {
+          swivel.group.rotation.y = swivel.baseAngle + Math.sin(elapsed * 2.0 + i) * 0.28;
+        });
+      } else if (Math.abs(benchGroup.rotation.y) > 0.0005) {
+        // Retorna suavemente à posição alinhada quando desativado
+        const normalizedAngle = ((benchGroup.rotation.y + Math.PI) % (Math.PI * 2)) - Math.PI;
+        benchGroup.rotation.y = normalizedAngle * (1 - Math.min(1, dt * 5));
+        if (Math.abs(benchGroup.rotation.y) < 0.001) benchGroup.rotation.y = 0;
+      }
+
+      if (camAnim) {
+        camAnim.progress += dt * 2.4;
+        const t = Math.min(1, camAnim.progress);
+        const ease = 1 - Math.pow(1 - t, 3);
+
+        camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
+        controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, ease);
+
+        if (t >= 1) camAnim = null;
+      }
+
+      controls.update();
+      composer.render();
+    }
+
+    animate();
+  </script>
+</body>
+</html>
